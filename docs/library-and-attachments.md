@@ -44,6 +44,17 @@ Short summaries are in `AGENTS.md` under "Library and chat attachments"; screen 
   file grown past its kind's limit (413) or gone (404), and answers one `bytes=` range with 206 so video seeks. Same
   Host/Origin guard and download headers (`Content-Disposition: attachment`, `CSP: sandbox`) as the Library route; an
   HTML page is never rendered from it on LilBot's origin.
+- The web's HTML view (`web/src/chat/page-frame.ts`, `page-view.tsx`): the client fetches the page as text from that
+  route (a same-origin `fetch` of a download is only bytes, never a document) and builds two `srcdoc` documents. The
+  outer frame is `sandbox="allow-scripts"` with no `allow-same-origin`, so it has an opaque origin; its policy allows
+  child frames from `about:` only, which also stops the page navigating itself anywhere. The inner frame holds the
+  page under its own opaque origin, behind `default-src 'none'` (inline scripts and styles, `data:`/`blob:` images,
+  media and fonts only; no connect, forms, `<base>`, frames, workers or objects), and a prelude that removes the WebRTC
+  constructors first (a CSP does not stop WebRTC). The only message out is the page's height, passed on by the outer
+  frame and accepted by LilBot only from its own frame, clamped to 480. `bun run check:page-sandbox` proves it in
+  Chrome.
+- A file that does not draw is one plain line (`shared/client/chat/shown-problem.ts`): the route's 404 (gone), 413
+  (too large; `X-LilBot-File-Size` gives its size now) or a 200 the browser still cannot play or decode.
 - Routine and webhook transcripts drop `shown` items. A deleted bot's rows go with it.
 
 ## Chat attachments (`server/attachments/`)

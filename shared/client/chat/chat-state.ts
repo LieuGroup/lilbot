@@ -144,7 +144,6 @@ export function applyChatEvent(chat: ChatView, event: ChatEvent): ChatView {
       if (next === undefined) return { ...chat, bareTurn: chat.items.length, turnStart: chat.items.length, running: true, activity: 'Thinking...' }
       return { ...chat, items: [...stopWriting(chat.items), next], queued: rest, turnStart: chat.items.length, running: true, activity: 'Thinking...' }
     }
-
     case 'activity':
       return { ...chat, activity: event.text }
     case 'text.delta': {
@@ -195,5 +194,7 @@ export function applyChatEvent(chat: ChatView, event: ChatEvent): ChatView {
       return withError(chat, event.message)
     case 'closed':
       return { ...chat, bareTurn: null, turnStart: null, running: false, activity: '' }
+    default: // An event kind this build does not know (a newer server): keep the view rather than lose it.
+      return chat
   }
 }

@@ -101,6 +101,11 @@ Every `check:*` and `bun live-checks/*.ts` follows the development rules in `AGE
   no divider appears.
 - `bun run check:attachments`: a generated PNG, a text file, oversize refusal, the live metadata event, reload and
   byte-identical image reopening.
+- `bun run check:page-sandbox`: no server, bot or model. Headless Chrome draws the HTML view (#317) as the web does,
+  with a hostile page that tries every way out (requests of each kind, forms, links, real clicks, top and parent
+  navigation, pop-ups, WebSocket, WebRTC with a STUN server, meta refresh, workers, service worker, the parent's DOM
+  and storage). Local HTTP and UDP listeners, LilBot's stand-in origin and Chrome's network log must record nothing.
+  `--control` runs the same page unprotected and must leak.
 - `bun run check:skills`: skill use, per-bot exclusion and authored writes, then the Hermes engine switch off and on
   against the bot's real system prompt (Hermes builds it on a session's first turn, so each read runs one trivial
   turn).

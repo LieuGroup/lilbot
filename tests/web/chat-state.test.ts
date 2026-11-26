@@ -164,3 +164,10 @@ test("a message from another device whose turn started first goes before that tu
   expect(texts(chat)).toEqual(['user:late event', 'assistant:On it'])
   expect(chat).toMatchObject({ running: false, queued: [] })
 })
+
+test('an event kind this build does not know leaves the conversation as it is (a newer server, #317)', () => {
+  const chat = play(withUserMessage(emptyChat, 'hi'), { type: 'turn.started' }, { type: 'text.delta', text: 'Hello' })
+  const after = applyChatEvent(chat, { type: 'some.future.kind', file: { id: 'x' } } as never)
+  expect(after).toBe(chat)
+  expect(texts(applyChatEvent(after, { type: 'text.delta', text: ' there' }))).toEqual(['user:hi', 'assistant:Hello there'])
+})
